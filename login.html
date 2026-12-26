@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Đăng nhập — CustomerSmart</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    .login-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #f8fafc;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 400px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 24px;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+    }
+    .login-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .login-form label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .login-error {
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body class="login-page">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-badge">CS</div>
+      <div>
+        <h1 style="font-size: 20px; margin: 0;">CustomerSmart</h1>
+        <p class="subtitle">Hồ sơ pháp lý, Hợp đồng &amp; Lịch sử tín dụng</p>
+      </div>
+    </div>
+
+    <div id="loginError" class="login-error hidden"></div>
+
+    <form id="loginForm" class="login-form">
+      <label>
+        Email
+        <input id="email" type="email" required placeholder="vd: arsmart.support@gmail.com" autocomplete="email" />
+      </label>
+      <label>
+        Mật khẩu
+        <input id="password" type="password" required placeholder="••••••••" autocomplete="current-password" />
+      </label>
+      <button id="btnLogin" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 4px;">
+        Đăng nhập
+      </button>
+    </form>
+  </div>
+
+  <script src="supabase-config.js"></script>
+  <script>
+    // Nếu đã có phiên đăng nhập thì vào thẳng index.html
+    (async () => {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) window.location.href = 'index.html';
+    })();
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('loginError');
+      const btn = document.getElementById('btnLogin');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Đang đăng nhập...';
+
+      const email = document.getElementById('email').value.trim();
+      const password = document.getElementById('password').value;
+
+      const { error } = await db.auth.signInWithPassword({ email, password });
+
+      if (error) {
+        errBox.textContent = 'Sai email hoặc mật khẩu: ' + error.message;
+        errBox.classList.remove('hidden');
+        btn.disabled = false;
+        btn.textContent = 'Đăng nhập';
+        return;
+      }
+
+      window.location.href = 'index.html';
+    });
+  </script>
+</body>
+</html>
