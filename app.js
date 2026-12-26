@@ -1,4 +1,4 @@
-// app.js - CustomerSmart (Đã khớp với customer_code & customer_name)
+// app.js - CustomerSmart (Full + 6 ngôn ngữ i18n + customer_code/customer_name)
 let currentUser = null;
 let currentCompanyId = null;
 let allCustomers = [];
@@ -57,6 +57,9 @@ async function init() {
 
   currentCompanyId = profile.company_id;
   await loadCustomers();
+  if (typeof applyLanguage === 'function') {
+    applyLanguage(typeof currentLang !== 'undefined' ? currentLang : 'vi');
+  }
 }
 
 // 2. Tải danh sách khách hàng
@@ -116,7 +119,7 @@ function renderCharts() {
   $('legHigh').textContent = `${counts.high} (${pct(counts.high)})`;
   $('legCritical').textContent = `${counts.critical} (${pct(counts.critical)})`;
 
-  const labels = ['Bình thường', 'Cần chú ý', 'Rủi ro cao', 'Rủi ro rất cao'];
+  const labels = typeof t === 'function' ? t('bar_labels') : ['Bình thường', 'Cần chú ý', 'Rủi ro cao', 'Rủi ro rất cao'];
   const values = [counts.normal, counts.watch, counts.high, counts.critical];
   const centerLabels = [
     limits.normal > 0 ? formatShortMoney(limits.normal) : `${counts.normal} KH`,
@@ -258,13 +261,16 @@ function renderTable() {
 
   if (!filtered.length) {
     $('customerTableBody').innerHTML =
-      '<tr><td colspan="7" class="empty-cell">Không có khách hàng phù hợp.</td></tr>';
+      `<tr><td colspan="7" class="empty-cell">${typeof t === 'function' ? t('empty_list') : 'Không có khách hàng phù hợp.'}</td></tr>`;
     return;
   }
 
   $('customerTableBody').innerHTML = filtered.map(c => {
     const r = c.credit_rating || 'B';
-    const legalBadge = c.is_legal_action ? '<span class="badge badge-legal">Đang khởi kiện</span>' : 'Bình thường';
+    const txtLegal = typeof t === 'function' ? t('status_legal') : 'Đang khởi kiện';
+    const txtNormal = typeof t === 'function' ? t('status_normal') : 'Bình thường';
+    const txtProfile = typeof t === 'function' ? t('btn_profile') : 'Hồ sơ 360°';
+    const legalBadge = c.is_legal_action ? `<span class="badge badge-legal">${txtLegal}</span>` : txtNormal;
     return `
       <tr>
         <td><strong>${c.customer_code || '—'}</strong></td>
@@ -277,7 +283,7 @@ function renderTable() {
         <td>${formatMoney(c.credit_limit)}</td>
         <td>${legalBadge}</td>
         <td class="text-right">
-          <button class="btn btn-outline btn-sm" onclick="openCustomer('${c.customer_code}')">Hồ sơ 360°</button>
+          <button class="btn btn-outline btn-sm" onclick="openCustomer('${c.customer_code}')">${txtProfile}</button>
         </td>
       </tr>
     `;
@@ -333,45 +339,20 @@ $('formCustomerInfo').addEventListener('submit', async (e) => {
   await loadCustomers();
 });
 
-// Upload file trực tiếp lên Cloudflare R2 thông qua Presigned URL
+// Helper upload file vào Private Bucket theo đúng cấu trúc RLS
 async function uploadToVault(file, category) {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const key = `${currentCompanyId}/${selectedCustomer.customer_code}/${category}/${Date.now()}_${safeName}`;
-
-  // 1. Xin link upload tạm từ Vercel API
-  const res = await fetch('/api/r2-url', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      action: 'upload',
-      key,
-      contentType: file.type || 'application/octet-stream',
-    }),
-  });
-  const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Không tạo được link upload R2');
-
-  // 2. Đẩy file thẳng lên Cloudflare R2
-  const putRes = await fetch(data.url, {
-    method: 'PUT',
-    headers: { 'Content-Type': file.type || 'application/octet-stream' },
-    body: file,
-  });
-  if (!putRes.ok) throw new Error('Lỗi khi tải file lên Cloudflare R2');
-
-  return key; // Lưu key này vào Supabase
+  const path = `${currentCompanyId}/${selectedCustomer.customer_code}/${category}/${Date.now()}_${safeName}`;
+  const { error } = await db.storage.from(VAULT_BUCKET).upload(path, file);
+  if (error) throw error;
+  return path;
 }
 
-// Xem file từ Cloudflare R2 bằng Signed URL (hết hạn sau 10 phút)
-window.openVaultFile = async function (key) {
-  const res = await fetch('/api/r2-url', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ action: 'view', key }),
-  });
-  const data = await res.json();
-  if (!res.ok) return showToast('Không mở được file: ' + (data.error || 'Lỗi R2'));
-  window.open(data.url, '_blank');
+// Helper tạo Signed URL (hết hạn sau 10 phút)
+window.openVaultFile = async function(path) {
+  const { data, error } = await db.storage.from(VAULT_BUCKET).createSignedUrl(path, 600);
+  if (error) return showToast('Không mở được file: ' + error.message);
+  window.open(data.signedUrl, '_blank');
 };
 
 // 6. Hợp đồng (customer_contracts)
