@@ -119,10 +119,10 @@ function renderCharts() {
   const labels = typeof t === 'function' ? t('bar_labels') : ['Bình thường', 'Cần chú ý', 'Rủi ro cao', 'Rủi ro rất cao'];
   const values = [counts.normal, counts.watch, counts.high, counts.critical];
   const centerLabels = [
-    limits.normal > 0 ? formatShortMoney(limits.normal) : `${counts.normal} KH`,
-    limits.watch > 0 ? formatShortMoney(limits.watch) : `${counts.watch} KH`,
-    limits.high > 0 ? formatShortMoney(limits.high) : `${counts.high} KH`,
-    limits.critical > 0 ? formatShortMoney(limits.critical) : `${counts.critical} KH`
+    `${counts.normal}`,
+    `${counts.watch}`,
+    `${counts.high}`,
+    `${counts.critical}`
   ];
   const colors = ['#16a34a', '#2563eb', '#d97706', '#dc2626'];
 
