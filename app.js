@@ -1,4 +1,4 @@
-// app.js - CustomerSmart
+// app.js - CustomerSmart (Đã khớp với customer_code & customer_name)
 let currentUser = null;
 let currentCompanyId = null;
 let allCustomers = [];
@@ -65,7 +65,7 @@ async function loadCustomers() {
     .from('customers')
     .select('*')
     .eq('company_id', currentCompanyId)
-    .order('customer_id', { ascending: true });
+    .order('customer_code', { ascending: true });
 
   if (error) {
     showToast('Lỗi tải khách hàng: ' + error.message);
@@ -251,7 +251,7 @@ function renderTable() {
 
   const filtered = allCustomers.filter(c => {
     const matchRating = rating === 'ALL' || c.credit_rating === rating;
-    const text = [c.customer_id, c.name, c.tax_code, c.id_card_number, c.legal_representative]
+    const text = [c.customer_code, c.customer_name, c.tax_code, c.id_card_number, c.legal_representative]
       .filter(Boolean).join(' ').toLowerCase();
     return matchRating && text.includes(q);
   });
@@ -267,9 +267,9 @@ function renderTable() {
     const legalBadge = c.is_legal_action ? '<span class="badge badge-legal">Đang khởi kiện</span>' : 'Bình thường';
     return `
       <tr>
-        <td><strong>${c.customer_id || '—'}</strong></td>
+        <td><strong>${c.customer_code || '—'}</strong></td>
         <td>
-          <div>${c.name || '—'}</div>
+          <div>${c.customer_name || '—'}</div>
           <div class="subtitle">CCCD: ${c.id_card_number || '—'}</div>
         </td>
         <td><span class="badge badge-${r}">${r}</span></td>
@@ -277,7 +277,7 @@ function renderTable() {
         <td>${formatMoney(c.credit_limit)}</td>
         <td>${legalBadge}</td>
         <td class="text-right">
-          <button class="btn btn-outline btn-sm" onclick="openCustomer('${c.customer_id}')">Hồ sơ 360°</button>
+          <button class="btn btn-outline btn-sm" onclick="openCustomer('${c.customer_code}')">Hồ sơ 360°</button>
         </td>
       </tr>
     `;
@@ -285,12 +285,12 @@ function renderTable() {
 }
 
 // 4. Mở Modal chi tiết khách hàng
-window.openCustomer = async function(customerId) {
-  selectedCustomer = allCustomers.find(c => c.customer_id === customerId);
+window.openCustomer = async function(customerCode) {
+  selectedCustomer = allCustomers.find(c => c.customer_code === customerCode);
   if (!selectedCustomer) return;
 
-  $('modalCustomerName').textContent = `${selectedCustomer.customer_id} — ${selectedCustomer.name || ''}`;
-  $('modalCustomerMeta').textContent = `MST: ${selectedCustomer.tax_code || '—'} | SĐT: ${selectedCustomer.phone || '—'}`;
+  $('modalCustomerName').textContent = `${selectedCustomer.customer_code} — ${selectedCustomer.customer_name || ''}`;
+  $('modalCustomerMeta').textContent = `MST: ${selectedCustomer.tax_code || '—'} | Người ĐD: ${selectedCustomer.legal_representative || '—'}`;
 
   $('editRating').value = selectedCustomer.credit_rating || 'B';
   $('editScore').value = selectedCustomer.credit_score ?? 100;
@@ -325,7 +325,7 @@ $('formCustomerInfo').addEventListener('submit', async (e) => {
     .from('customers')
     .update(payload)
     .eq('company_id', currentCompanyId)
-    .eq('customer_id', selectedCustomer.customer_id);
+    .eq('customer_code', selectedCustomer.customer_code);
 
   if (error) return showToast('Lỗi cập nhật: ' + error.message);
 
@@ -336,7 +336,7 @@ $('formCustomerInfo').addEventListener('submit', async (e) => {
 // Helper upload file vào Private Bucket theo đúng cấu trúc RLS
 async function uploadToVault(file, category) {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const path = `${currentCompanyId}/${selectedCustomer.customer_id}/${category}/${Date.now()}_${safeName}`;
+  const path = `${currentCompanyId}/${selectedCustomer.customer_code}/${category}/${Date.now()}_${safeName}`;
   const { error } = await db.storage.from(VAULT_BUCKET).upload(path, file);
   if (error) throw error;
   return path;
@@ -355,7 +355,7 @@ async function loadContracts() {
     .from('customer_contracts')
     .select('*')
     .eq('company_id', currentCompanyId)
-    .eq('customer_id', selectedCustomer.customer_id)
+    .eq('customer_id', selectedCustomer.customer_code)
     .order('signed_date', { ascending: false });
 
   $('contractList').innerHTML = (data || []).length
@@ -379,7 +379,7 @@ $('formContract').addEventListener('submit', async (e) => {
 
     const { error } = await db.from('customer_contracts').insert({
       company_id: currentCompanyId,
-      customer_id: selectedCustomer.customer_id,
+      customer_id: selectedCustomer.customer_code,
       contract_number: $('ctNumber').value.trim(),
       contract_type: $('ctType').value,
       signed_date: $('ctSigned').value,
@@ -403,7 +403,7 @@ async function loadDocs() {
     .from('customer_documents')
     .select('*')
     .eq('company_id', currentCompanyId)
-    .eq('customer_id', selectedCustomer.customer_id)
+    .eq('customer_id', selectedCustomer.customer_code)
     .order('created_at', { ascending: false });
 
   $('docList').innerHTML = (data || []).length
@@ -429,7 +429,7 @@ $('formDoc').addEventListener('submit', async (e) => {
 
     const { error } = await db.from('customer_documents').insert({
       company_id: currentCompanyId,
-      customer_id: selectedCustomer.customer_id,
+      customer_id: selectedCustomer.customer_code,
       doc_category: category,
       doc_name: $('docName').value.trim(),
       ref_number: $('docRef').value.trim() || null,
@@ -455,7 +455,7 @@ async function loadLogs() {
     .from('customer_credit_logs')
     .select('*')
     .eq('company_id', currentCompanyId)
-    .eq('customer_id', selectedCustomer.customer_id)
+    .eq('customer_id', selectedCustomer.customer_code)
     .order('event_date', { ascending: false });
 
   $('logList').innerHTML = (data || []).length
@@ -479,7 +479,7 @@ $('formLog').addEventListener('submit', async (e) => {
 
   const { error } = await db.from('customer_credit_logs').insert({
     company_id: currentCompanyId,
-    customer_id: selectedCustomer.customer_id,
+    customer_id: selectedCustomer.customer_code,
     event_type: $('logType').value,
     description: $('logDesc').value.trim(),
     impact_score: impact,
