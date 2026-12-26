@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CustomerSmart — Quản lý Hồ sơ & Rủi ro Tín dụng</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <!-- Thanh Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">CS</div>
+      <div>
+        <h1>CustomerSmart</h1>
+        <p class="subtitle">Hồ sơ pháp lý, Hợp đồng & Lịch sử tín dụng</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <span id="userEmail" class="user-pill">Đang tải...</span>
+      <button id="btnLogout" class="btn btn-outline">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Thẻ thống kê nhanh -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <span class="kpi-label">Tổng khách hàng</span>
+        <strong id="kpiTotal" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card kpi-good">
+        <span class="kpi-label">Hạng A (Tốt)</span>
+        <strong id="kpiRatingA" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card kpi-warn">
+        <span class="kpi-label">Hạng C (Rủi ro)</span>
+        <strong id="kpiRatingC" class="kpi-value">0</strong>
+      </div>
+      <div class="kpi-card kpi-danger">
+        <span class="kpi-label">Blacklist / Đang khởi kiện</span>
+        <strong id="kpiLegal" class="kpi-value">0</strong>
+      </div>
+    </section>
+
+    <!-- Biểu đồ phân tích Aging & Tỷ trọng rủi ro -->
+    <section class="charts-grid">
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Phân loại rủi ro khách hàng (Aging)</h3>
+          <span class="subtitle">Số lượng/Giá trị ở giữa cột, tỷ trọng % trên đầu cột</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="riskBarChart"></canvas>
+        </div>
+      </div>
+
+      <div class="card chart-card">
+        <div class="chart-header">
+          <h3>Tỷ trọng rủi ro</h3>
+          <span class="subtitle">Cơ sở quyết định khóa hạn mức / thu hồi nợ</span>
+        </div>
+        <div class="chart-box chart-box-pie">
+          <canvas id="riskPieChart"></canvas>
+        </div>
+        <!-- Chú thích 2 cột bên dưới -->
+        <div id="riskPieLegend" class="pie-legend-2col">
+          <div class="legend-col">
+            <div class="legend-item">
+              <span class="dot" style="background:#16a34a"></span>
+              <span>KH bình thường</span>
+              <strong id="legNormal">0 (0%)</strong>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background:#2563eb"></span>
+              <span>KH cần chú ý</span>
+              <strong id="legWatch">0 (0%)</strong>
+            </div>
+          </div>
+          <div class="legend-col">
+            <div class="legend-item">
+              <span class="dot" style="background:#d97706"></span>
+              <span>KH rủi ro cao</span>
+              <strong id="legHigh">0 (0%)</strong>
+            </div>
+            <div class="legend-item">
+              <span class="dot" style="background:#dc2626"></span>
+              <span>KH rủi ro rất cao</span>
+              <strong id="legCritical">0 (0%)</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bộ lọc & Tìm kiếm -->
+    <section class="toolbar card">
+      <input id="searchInput" type="text" placeholder="Tìm theo Mã KH, Tên, MST, CCCD..." />
+      <select id="ratingFilter">
+        <option value="ALL">Tất cả hạng tín dụng</option>
+        <option value="A">Hạng A - Tốt</option>
+        <option value="B">Hạng B - Trung bình</option>
+        <option value="C">Hạng C - Rủi ro</option>
+        <option value="BLACKLIST">BLACKLIST - Khóa</option>
+      </select>
+      <button id="btnRefresh" class="btn btn-outline">Làm mới</button>
+    </section>
+
+    <!-- Bảng danh sách khách hàng -->
+    <section class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Mã KH</th>
+            <th>Tên khách hàng / Người đại diện</th>
+            <th>Hạng</th>
+            <th>Điểm TD</th>
+            <th>Hạn mức</th>
+            <th>Trạng thái</th>
+            <th class="text-right">Thao tác</th>
+          </tr>
+        </thead>
+        <tbody id="customerTableBody">
+          <tr><td colspan="7" class="empty-cell">Đang tải dữ liệu khách hàng...</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- Modal Hồ sơ 360° -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <div>
+          <h2 id="modalCustomerName">Tên khách hàng</h2>
+          <p id="modalCustomerMeta" class="subtitle"></p>
+        </div>
+        <button id="btnCloseModal" class="btn-close">&times;</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="tabInfo">Thông tin & Hạn mức</button>
+        <button class="tab-btn" data-tab="tabContracts">Hợp đồng</button>
+        <button class="tab-btn" data-tab="tabDocs">CCCD & Chứng từ</button>
+        <button class="tab-btn" data-tab="tabLogs">Lịch sử tín dụng</button>
+      </div>
+
+      <!-- Tab 1: Thông tin & Hạn mức -->
+      <div id="tabInfo" class="tab-panel active">
+        <form id="formCustomerInfo" class="form-grid">
+          <label>Hạng tín dụng
+            <select id="editRating">
+              <option value="A">A - Tốt</option>
+              <option value="B">B - Trung bình</option>
+              <option value="C">C - Rủi ro</option>
+              <option value="BLACKLIST">BLACKLIST - Khóa</option>
+            </select>
+          </label>
+          <label>Điểm tín dụng (0–200)
+            <input id="editScore" type="number" min="0" max="200" />
+          </label>
+          <label>Hạn mức tín dụng (VNĐ)
+            <input id="editLimit" type="number" min="0" step="1000000" />
+          </label>
+          <label>Số ngày nợ mặc định
+            <input id="editTerm" type="number" min="0" />
+          </label>
+          <label>Số CCCD người đại diện
+            <input id="editIdCard" type="text" placeholder="079..." />
+          </label>
+          <label>Người đại diện pháp luật
+            <input id="editRep" type="text" />
+          </label>
+          <label class="checkbox-row full-span">
+            <input id="editLegalFlag" type="checkbox" />
+            <span>Đánh dấu đang / chuẩn bị khởi kiện (Legal Action)</span>
+          </label>
+          <label class="full-span">Ghi chú pháp lý
+            <textarea id="editLegalNotes" rows="3" placeholder="Lưu ý về chữ ký, người nhận hàng, tài sản bảo đảm..."></textarea>
+          </label>
+          <div class="full-span form-actions">
+            <button type="submit" class="btn btn-primary">Lưu cập nhật</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tab 2: Hợp đồng -->
+      <div id="tabContracts" class="tab-panel">
+        <form id="formContract" class="form-grid inline-card">
+          <label>Số hợp đồng *
+            <input id="ctNumber" type="text" required placeholder="HĐNT-2026-001" />
+          </label>
+          <label>Loại hợp đồng
+            <select id="ctType">
+              <option value="HĐ Nguyên tắc">HĐ Nguyên tắc</option>
+              <option value="Phụ lục bảo lãnh">Phụ lục bảo lãnh</option>
+              <option value="Thỏa thuận trả chậm">Thỏa thuận trả chậm</option>
+              <option value="Khác">Khác</option>
+            </select>
+          </label>
+          <label>Ngày ký *
+            <input id="ctSigned" type="date" required />
+          </label>
+          <label>Ngày hết hạn
+            <input id="ctExpiry" type="date" />
+          </label>
+          <label class="full-span">File PDF/Ảnh hợp đồng đã ký
+            <input id="ctFile" type="file" accept=".pdf,image/*" />
+          </label>
+          <div class="full-span form-actions">
+            <button type="submit" class="btn btn-primary">Thêm hợp đồng</button>
+          </div>
+        </form>
+        <div id="contractList" class="item-list"></div>
+      </div>
+
+      <!-- Tab 3: CCCD & Chứng từ khởi kiện -->
+      <div id="tabDocs" class="tab-panel">
+        <form id="formDoc" class="form-grid inline-card">
+          <label>Loại chứng từ *
+            <select id="docCategory">
+              <option value="ID_CARD">CCCD / Giấy phép KD</option>
+              <option value="PO">Đơn đặt hàng (PO)</option>
+              <option value="DELIVERY_NOTE">Phiếu giao hàng</option>
+              <option value="INVOICE">Hóa đơn GTGT</option>
+              <option value="DEBT_CONFIRMATION">Biên bản đối chiếu công nợ</option>
+              <option value="DEMAND_LETTER">Thư nhắc nợ / Khởi kiện</option>
+              <option value="OTHER">Chứng từ khác</option>
+            </select>
+          </label>
+          <label>Tên tài liệu *
+            <input id="docName" type="text" required placeholder="VD: CCCD mặt trước chủ đại lý" />
+          </label>
+          <label>Số tham chiếu (HĐ/PO)
+            <input id="docRef" type="text" placeholder="INV-00123" />
+          </label>
+          <label>Ngày chứng từ
+            <input id="docDate" type="date" />
+          </label>
+          <label class="full-span">Chọn file ảnh/PDF *
+            <input id="docFile" type="file" accept=".pdf,image/*" required />
+          </label>
+          <label class="full-span">Ghi chú pháp lý
+            <input id="docNotes" type="text" placeholder="VD: Vợ chủ đại lý ký nhận thay" />
+          </label>
+          <div class="full-span form-actions">
+            <button type="submit" class="btn btn-primary">Tải chứng từ lên</button>
+          </div>
+        </form>
+        <div id="docList" class="item-list"></div>
+      </div>
+
+      <!-- Tab 4: Lịch sử tín dụng -->
+      <div id="tabLogs" class="tab-panel">
+        <form id="formLog" class="form-grid inline-card">
+          <label>Loại sự kiện *
+            <select id="logType">
+              <option value="EARLY_PAYMENT">Trả trước hạn (+5)</option>
+              <option value="ON_TIME_PAYMENT">Trả đúng hạn (+2)</option>
+              <option value="LATE_PAYMENT">Trả chậm (-10)</option>
+              <option value="BOUNCED_CHECK">Séc/UNC không đủ tiền (-30)</option>
+              <option value="DISPUTE">Tranh chấp hàng hóa (-15)</option>
+              <option value="LEGAL_WARNING">Thư nhắc nợ/Pháp lý (-25)</option>
+              <option value="LIMIT_CHANGE">Thay đổi hạn mức (0)</option>
+              <option value="RATING_CHANGE">Đổi hạng tín dụng (0)</option>
+            </select>
+          </label>
+          <label>Điểm tác động (+/-)
+            <input id="logScore" type="number" value="0" />
+          </label>
+          <label class="full-span">Nội dung chi tiết *
+            <input id="logDesc" type="text" required placeholder="Mô tả hành vi thanh toán hoặc cảnh báo..." />
+          </label>
+          <div class="full-span form-actions">
+            <button type="submit" class="btn btn-primary">Ghi nhận lịch sử</button>
+          </div>
+        </form>
+        <div id="logList" class="item-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
