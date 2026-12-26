@@ -1,4 +1,4 @@
-// app.js - CustomerSmart (Full + 6 ngôn ngữ i18n + customer_code/customer_name)
+// app.js - CustomerSmart (Full + 6 ngôn ngữ i18n + Cloudflare R2 + customer_code/customer_name)
 let currentUser = null;
 let currentCompanyId = null;
 let allCustomers = [];
@@ -35,9 +35,7 @@ function formatDate(d) {
 async function init() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) {
-    $('userEmail').textContent = 'Chưa đăng nhập';
-    $('customerTableBody').innerHTML =
-      '<tr><td colspan="7" class="empty-cell">Vui lòng đăng nhập bằng tài khoản ARSmart / FinanceSmart trước khi sử dụng.</td></tr>';
+    window.location.href = 'login.html';
     return;
   }
 
@@ -88,7 +86,7 @@ function updateKPIs() {
   $('kpiLegal').textContent = allCustomers.filter(c => c.credit_rating === 'BLACKLIST' || c.is_legal_action).length;
 }
 
-// 3. Vẽ biểu đồ Cột (Aging: % đầu cột, số tiền/số lượng giữa cột) & Tròn (% trong miếng)
+// 3. Vẽ biểu đồ Cột (Aging) & Tròn (Tỷ trọng rủi ro)
 function renderCharts() {
   const counts = { normal: 0, watch: 0, high: 0, critical: 0 };
   const limits = { normal: 0, watch: 0, high: 0, critical: 0 };
@@ -113,7 +111,6 @@ function renderCharts() {
   const total = allCustomers.length || 1;
   const pct = (n) => ((n / total) * 100).toFixed(1).replace(/\.0$/, '') + '%';
 
-  // Cập nhật chú thích 2 cột bên dưới biểu đồ tròn
   $('legNormal').textContent = `${counts.normal} (${pct(counts.normal)})`;
   $('legWatch').textContent = `${counts.watch} (${pct(counts.watch)})`;
   $('legHigh').textContent = `${counts.high} (${pct(counts.high)})`;
@@ -129,7 +126,6 @@ function renderCharts() {
   ];
   const colors = ['#16a34a', '#2563eb', '#d97706', '#dc2626'];
 
-  // Plugin vẽ % trên đầu cột và số tiền/số lượng ở giữa cột
   const barLabelPlugin = {
     id: 'barLabelPlugin',
     afterDatasetsDraw(chart) {
@@ -142,13 +138,11 @@ function renderCharts() {
         const val = values[i];
         const barHeight = Math.abs(bar.base - bar.y);
 
-        // % ở đầu cột
         ctx.fillStyle = '#0f172a';
         ctx.font = 'bold 12px -apple-system, BlinkMacSystemFont, sans-serif';
         ctx.textBaseline = 'bottom';
         ctx.fillText(pct(val), bar.x, bar.y - 6);
 
-        // Số tiền / Số KH ở giữa cột (chỉ vẽ khi cột đủ cao)
         if (barHeight >= 24 && val > 0) {
           ctx.fillStyle = '#ffffff';
           ctx.font = 'bold 11px -apple-system, BlinkMacSystemFont, sans-serif';
@@ -160,7 +154,6 @@ function renderCharts() {
     }
   };
 
-  // Biểu đồ cột (Aging)
   const barCtx = $('riskBarChart').getContext('2d');
   if (barChartInstance) barChartInstance.destroy();
   barChartInstance = new Chart(barCtx, {
@@ -183,7 +176,7 @@ function renderCharts() {
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: (ctx) => ` ${ctx.raw} KH (${pct(ctx.raw)}) — Hạn mức: ${formatMoney([limits.normal, limits.watch, limits.high, limits.critical][ctx.dataIndex])}`
+            label: (ctx) => ` ${ctx.raw} KH (${pct(ctx.raw)}) — ${formatMoney([limits.normal, limits.watch, limits.high, limits.critical][ctx.dataIndex])}`
           }
         }
       },
@@ -195,7 +188,6 @@ function renderCharts() {
     plugins: [barLabelPlugin]
   });
 
-  // Plugin vẽ % trực tiếp bên trong từng miếng biểu đồ tròn
   const pieLabelPlugin = {
     id: 'pieLabelPlugin',
     afterDatasetsDraw(chart) {
@@ -209,7 +201,7 @@ function renderCharts() {
 
       meta.data.forEach((arc, i) => {
         const val = values[i];
-        if (!val || (val / total) * 100 < 4.5) return; // Ẩn nếu miếng quá nhỏ
+        if (!val || (val / total) * 100 < 4.5) return;
         const pos = arc.tooltipPosition();
         ctx.fillText(pct(val), pos.x, pos.y);
       });
@@ -217,7 +209,6 @@ function renderCharts() {
     }
   };
 
-  // Biểu đồ tròn (Doughnut)
   const pieCtx = $('riskPieChart').getContext('2d');
   if (pieChartInstance) pieChartInstance.destroy();
   pieChartInstance = new Chart(pieCtx, {
@@ -261,16 +252,13 @@ function renderTable() {
 
   if (!filtered.length) {
     $('customerTableBody').innerHTML =
-      `<tr><td colspan="7" class="empty-cell">${typeof t === 'function' ? t('empty_list') : 'Không có khách hàng phù hợp.'}</td></tr>`;
+      `<tr><td colspan="7" class="empty-cell">${t('empty_list')}</td></tr>`;
     return;
   }
 
   $('customerTableBody').innerHTML = filtered.map(c => {
     const r = c.credit_rating || 'B';
-    const txtLegal = typeof t === 'function' ? t('status_legal') : 'Đang khởi kiện';
-    const txtNormal = typeof t === 'function' ? t('status_normal') : 'Bình thường';
-    const txtProfile = typeof t === 'function' ? t('btn_profile') : 'Hồ sơ 360°';
-    const legalBadge = c.is_legal_action ? `<span class="badge badge-legal">${txtLegal}</span>` : txtNormal;
+    const legalBadge = c.is_legal_action ? `<span class="badge badge-legal">${t('status_legal')}</span>` : t('status_normal');
     return `
       <tr>
         <td><strong>${c.customer_code || '—'}</strong></td>
@@ -283,7 +271,7 @@ function renderTable() {
         <td>${formatMoney(c.credit_limit)}</td>
         <td>${legalBadge}</td>
         <td class="text-right">
-          <button class="btn btn-outline btn-sm" onclick="openCustomer('${c.customer_code}')">${txtProfile}</button>
+          <button class="btn btn-outline btn-sm" onclick="openCustomer('${c.customer_code}')">${t('btn_profile')}</button>
         </td>
       </tr>
     `;
@@ -297,6 +285,7 @@ window.openCustomer = async function(customerCode) {
 
   $('modalCustomerName').textContent = `${selectedCustomer.customer_code} — ${selectedCustomer.customer_name || ''}`;
   $('modalCustomerMeta').textContent = `${t('meta_tax')}: ${selectedCustomer.tax_code || '—'} | ${t('meta_rep')}: ${selectedCustomer.legal_representative || '—'}`;
+
   $('editRating').value = selectedCustomer.credit_rating || 'B';
   $('editScore').value = selectedCustomer.credit_score ?? 100;
   $('editLimit').value = selectedCustomer.credit_limit ?? 0;
@@ -310,7 +299,7 @@ window.openCustomer = async function(customerCode) {
   await Promise.all([loadContracts(), loadDocs(), loadLogs()]);
 };
 
-// 5. Lưu thông tin & hạn mức vào bảng customers
+// 5. Lưu thông tin & hạn mức
 $('formCustomerInfo').addEventListener('submit', async (e) => {
   e.preventDefault();
   if (!selectedCustomer) return;
@@ -332,9 +321,9 @@ $('formCustomerInfo').addEventListener('submit', async (e) => {
     .eq('company_id', currentCompanyId)
     .eq('customer_code', selectedCustomer.customer_code);
 
-  if (error) return showToast('Lỗi cập nhật: ' + error.message);
+  if (error) return showToast('Error: ' + error.message);
 
-  showToast('Đã cập nhật hồ sơ tín dụng!');
+  showToast('Saved!');
   await loadCustomers();
 });
 
@@ -353,14 +342,14 @@ async function uploadToVault(file, category) {
     }),
   });
   const data = await res.json();
-  if (!res.ok) throw new Error(data.error || 'Không tạo được link upload R2');
+  if (!res.ok) throw new Error(data.error || 'R2 upload URL error');
 
   const putRes = await fetch(data.url, {
     method: 'PUT',
     headers: { 'Content-Type': file.type || 'application/octet-stream' },
     body: file,
   });
-  if (!putRes.ok) throw new Error('Lỗi khi tải file lên Cloudflare R2');
+  if (!putRes.ok) throw new Error('R2 upload failed');
 
   return key;
 }
@@ -373,7 +362,7 @@ window.openVaultFile = async function (key) {
     body: JSON.stringify({ action: 'view', key }),
   });
   const data = await res.json();
-  if (!res.ok) return showToast('Không mở được file: ' + (data.error || 'Lỗi R2'));
+  if (!res.ok) return showToast('Error: ' + (data.error || 'R2 error'));
   window.open(data.url, '_blank');
 };
 
@@ -386,7 +375,7 @@ async function loadContracts() {
     .eq('customer_id', selectedCustomer.customer_code)
     .order('signed_date', { ascending: false });
 
-    $('contractList').innerHTML = (data || []).length
+  $('contractList').innerHTML = (data || []).length
     ? data.map(ct => `
         <div class="item-row">
           <div>
@@ -397,7 +386,6 @@ async function loadContracts() {
         </div>
       `).join('')
     : `<p class="subtitle">${t('no_contracts')}</p>`;
-
 }
 
 $('formContract').addEventListener('submit', async (e) => {
@@ -419,10 +407,10 @@ $('formContract').addEventListener('submit', async (e) => {
     if (error) throw error;
 
     e.target.reset();
-    showToast('Đã thêm hợp đồng!');
+    showToast('Added!');
     loadContracts();
   } catch (err) {
-    showToast('Lỗi thêm hợp đồng: ' + err.message);
+    showToast('Error: ' + err.message);
   }
 });
 
@@ -440,12 +428,12 @@ async function loadDocs() {
         <div class="item-row">
           <div>
             <strong>${d.doc_name}</strong> <span class="badge badge-B">${d.doc_category}</span>
-            <div class="item-row-meta">Số tham chiếu: ${d.ref_number || '—'} | Ngày: ${formatDate(d.doc_date)} ${d.notes ? '| ' + d.notes : ''}</div>
+            <div class="item-row-meta">${t('ref_label')}: ${d.ref_number || '—'} | ${t('date_label')}: ${formatDate(d.doc_date)} ${d.notes ? '| ' + d.notes : ''}</div>
           </div>
-          <button class="btn btn-outline btn-sm" onclick="openVaultFile('${d.file_url}')">Xem file</button>
+          <button class="btn btn-outline btn-sm" onclick="openVaultFile('${d.file_url}')">${t('btn_view_file')}</button>
         </div>
       `).join('')
-    : '<p class="subtitle">Chưa có chứng từ nào.</p>';
+    : `<p class="subtitle">${t('no_docs')}</p>`;
 }
 
 $('formDoc').addEventListener('submit', async (e) => {
@@ -471,10 +459,10 @@ $('formDoc').addEventListener('submit', async (e) => {
     if (error) throw error;
 
     e.target.reset();
-    showToast('Đã tải chứng từ lên Vault!');
+    showToast('Uploaded!');
     loadDocs();
   } catch (err) {
-    showToast('Lỗi upload chứng từ: ' + err.message);
+    showToast('Error: ' + err.message);
   }
 });
 
@@ -499,7 +487,7 @@ async function loadLogs() {
           </span>
         </div>
       `).join('')
-    : '<p class="subtitle">Chưa có lịch sử tín dụng.</p>';
+    : `<p class="subtitle">${t('no_logs')}</p>`;
 }
 
 $('formLog').addEventListener('submit', async (e) => {
@@ -514,22 +502,25 @@ $('formLog').addEventListener('submit', async (e) => {
     impact_score: impact,
     created_by: currentUser.id
   });
-  if (error) return showToast('Lỗi ghi log: ' + error.message);
+  if (error) return showToast('Error: ' + error.message);
 
   e.target.reset();
-  showToast('Đã ghi nhận lịch sử tín dụng!');
+  showToast('Added!');
   await loadLogs();
-  await loadCustomers(); // Tự cập nhật lại điểm/hạng/biểu đồ từ DB Trigger
+  await loadCustomers();
 });
 
 // Events giao diện
 $('searchInput').addEventListener('input', renderTable);
 $('ratingFilter').addEventListener('change', renderTable);
 $('btnRefresh').addEventListener('click', loadCustomers);
-$('btnCloseModal').addEventListener('click', () => $('detailModal').classList.add('hidden'));
+$('btnCloseModal').addEventListener('click', () => {
+  $('detailModal').classList.add('hidden');
+  selectedCustomer = null;
+});
 $('btnLogout').addEventListener('click', async () => {
   await db.auth.signOut();
-  location.reload();
+  window.location.href = 'login.html';
 });
 
 document.querySelectorAll('.tab-btn').forEach(btn => {
