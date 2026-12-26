@@ -15,12 +15,20 @@
       <div class="brand-badge">CS</div>
       <div>
         <h1>CustomerSmart</h1>
-        <p class="subtitle">Hồ sơ pháp lý, Hợp đồng &amp; Lịch sử tín dụng</p>
+        <p class="subtitle" data-i18n="subtitle">Hồ sơ pháp lý, Hợp đồng &amp; Lịch sử tín dụng</p>
       </div>
     </div>
     <div class="topbar-actions">
+      <select id="langSelect" style="width:auto; padding:6px 10px; font-size:13px;" onchange="applyLanguage(this.value)">
+        <option value="vi">🇻🇳 Tiếng Việt</option>
+        <option value="en">🇬🇧 English</option>
+        <option value="zh">🇨🇳 中文</option>
+        <option value="fr">🇫🇷 Français</option>
+        <option value="ja">🇯🇵 日本語</option>
+        <option value="ko">🇰🇷 한국어</option>
+      </select>
       <span id="userEmail" class="user-pill">Đang tải...</span>
-      <button id="btnLogout" class="btn btn-outline">Đăng xuất</button>
+      <button id="btnLogout" class="btn btn-outline" data-i18n="logout">Đăng xuất</button>
     </div>
   </header>
 
@@ -28,19 +36,19 @@
     <!-- Thẻ thống kê nhanh -->
     <section class="kpi-grid">
       <div class="kpi-card">
-        <span class="kpi-label">Tổng khách hàng</span>
+        <span class="kpi-label" data-i18n="kpi_total">Tổng khách hàng</span>
         <strong id="kpiTotal" class="kpi-value">0</strong>
       </div>
       <div class="kpi-card kpi-good">
-        <span class="kpi-label">Hạng A (Tốt)</span>
+        <span class="kpi-label" data-i18n="kpi_rating_a">Hạng A (Tốt)</span>
         <strong id="kpiRatingA" class="kpi-value">0</strong>
       </div>
       <div class="kpi-card kpi-warn">
-        <span class="kpi-label">Hạng C (Rủi ro)</span>
+        <span class="kpi-label" data-i18n="kpi_rating_c">Hạng C (Rủi ro)</span>
         <strong id="kpiRatingC" class="kpi-value">0</strong>
       </div>
       <div class="kpi-card kpi-danger">
-        <span class="kpi-label">Blacklist / Đang khởi kiện</span>
+        <span class="kpi-label" data-i18n="kpi_legal">Blacklist / Đang khởi kiện</span>
         <strong id="kpiLegal" class="kpi-value">0</strong>
       </div>
     </section>
@@ -49,8 +57,8 @@
     <section class="charts-grid">
       <div class="card chart-card">
         <div class="chart-header">
-          <h3>Phân loại rủi ro khách hàng (Aging)</h3>
-          <span class="subtitle">Số lượng/Giá trị ở giữa cột, tỷ trọng % trên đầu cột</span>
+          <h3 data-i18n="chart_bar_title">Phân loại rủi ro khách hàng (Aging)</h3>
+          <span class="subtitle" data-i18n="chart_bar_sub">Số lượng/Giá trị ở giữa cột, tỷ trọng % trên đầu cột</span>
         </div>
         <div class="chart-box">
           <canvas id="riskBarChart"></canvas>
@@ -59,8 +67,8 @@
 
       <div class="card chart-card">
         <div class="chart-header">
-          <h3>Tỷ trọng rủi ro</h3>
-          <span class="subtitle">Cơ sở quyết định khóa hạn mức / thu hồi nợ</span>
+          <h3 data-i18n="chart_pie_title">Tỷ trọng rủi ro</h3>
+          <span class="subtitle" data-i18n="chart_pie_sub">Cơ sở quyết định khóa hạn mức / thu hồi nợ</span>
         </div>
         <div class="chart-box chart-box-pie">
           <canvas id="riskPieChart"></canvas>
@@ -70,24 +78,24 @@
           <div class="legend-col">
             <div class="legend-item">
               <span class="dot" style="background:#16a34a"></span>
-              <span>KH bình thường</span>
+              <span data-i18n="leg_normal">KH bình thường</span>
               <strong id="legNormal">0 (0%)</strong>
             </div>
             <div class="legend-item">
               <span class="dot" style="background:#2563eb"></span>
-              <span>KH cần chú ý</span>
+              <span data-i18n="leg_watch">KH cần chú ý</span>
               <strong id="legWatch">0 (0%)</strong>
             </div>
           </div>
           <div class="legend-col">
             <div class="legend-item">
               <span class="dot" style="background:#d97706"></span>
-              <span>KH rủi ro cao</span>
+              <span data-i18n="leg_high">KH rủi ro cao</span>
               <strong id="legHigh">0 (0%)</strong>
             </div>
             <div class="legend-item">
               <span class="dot" style="background:#dc2626"></span>
-              <span>KH rủi ro rất cao</span>
+              <span data-i18n="leg_critical">KH rủi ro rất cao</span>
               <strong id="legCritical">0 (0%)</strong>
             </div>
           </div>
@@ -97,15 +105,15 @@
 
     <!-- Bộ lọc & Tìm kiếm -->
     <section class="toolbar card">
-      <input id="searchInput" type="text" placeholder="Tìm theo Mã KH, Tên, MST, CCCD..." />
+      <input id="searchInput" type="text" data-i18n-ph="search_ph" placeholder="Tìm theo Mã KH, Tên, MST, CCCD..." />
       <select id="ratingFilter">
-        <option value="ALL">Tất cả hạng tín dụng</option>
-        <option value="A">Hạng A - Tốt</option>
-        <option value="B">Hạng B - Trung bình</option>
-        <option value="C">Hạng C - Rủi ro</option>
-        <option value="BLACKLIST">BLACKLIST - Khóa</option>
+        <option value="ALL" data-i18n="filter_all">Tất cả hạng tín dụng</option>
+        <option value="A" data-i18n="filter_a">Hạng A - Tốt</option>
+        <option value="B" data-i18n="filter_b">Hạng B - Trung bình</option>
+        <option value="C" data-i18n="filter_c">Hạng C - Rủi ro</option>
+        <option value="BLACKLIST" data-i18n="filter_bl">BLACKLIST - Khóa</option>
       </select>
-      <button id="btnRefresh" class="btn btn-outline">Làm mới</button>
+      <button id="btnRefresh" class="btn btn-outline" data-i18n="btn_refresh">Làm mới</button>
     </section>
 
     <!-- Bảng danh sách khách hàng -->
@@ -113,13 +121,13 @@
       <table>
         <thead>
           <tr>
-            <th>Mã KH</th>
-            <th>Tên khách hàng / Người đại diện</th>
-            <th>Hạng</th>
-            <th>Điểm TD</th>
-            <th>Hạn mức</th>
-            <th>Trạng thái</th>
-            <th class="text-right">Thao tác</th>
+            <th data-i18n="th_code">Mã KH</th>
+            <th data-i18n="th_name">Tên khách hàng / Người đại diện</th>
+            <th data-i18n="th_rating">Hạng</th>
+            <th data-i18n="th_score">Điểm TD</th>
+            <th data-i18n="th_limit">Hạn mức</th>
+            <th data-i18n="th_status">Trạng thái</th>
+            <th class="text-right" data-i18n="th_action">Thao tác</th>
           </tr>
         </thead>
         <tbody id="customerTableBody">
@@ -142,10 +150,10 @@
 
       <!-- Tabs -->
       <div class="tabs">
-        <button class="tab-btn active" data-tab="tabInfo">Thông tin &amp; Hạn mức</button>
-        <button class="tab-btn" data-tab="tabContracts">Hợp đồng</button>
-        <button class="tab-btn" data-tab="tabDocs">CCCD &amp; Chứng từ</button>
-        <button class="tab-btn" data-tab="tabLogs">Lịch sử tín dụng</button>
+        <button class="tab-btn active" data-tab="tabInfo" data-i18n="tab_info">Thông tin &amp; Hạn mức</button>
+        <button class="tab-btn" data-tab="tabContracts" data-i18n="tab_contracts">Hợp đồng</button>
+        <button class="tab-btn" data-tab="tabDocs" data-i18n="tab_docs">CCCD &amp; Chứng từ</button>
+        <button class="tab-btn" data-tab="tabLogs" data-i18n="tab_logs">Lịch sử tín dụng</button>
       </div>
 
       <!-- Tab 1: Thông tin & Hạn mức -->
@@ -182,7 +190,7 @@
             <textarea id="editLegalNotes" rows="3" placeholder="Lưu ý về chữ ký, người nhận hàng, tài sản bảo đảm..."></textarea>
           </label>
           <div class="full-span form-actions">
-            <button type="submit" class="btn btn-primary">Lưu cập nhật</button>
+            <button type="submit" class="btn btn-primary" data-i18n="btn_save">Lưu cập nhật</button>
           </div>
         </form>
       </div>
@@ -211,7 +219,7 @@
             <input id="ctFile" type="file" accept=".pdf,image/*" />
           </label>
           <div class="full-span form-actions">
-            <button type="submit" class="btn btn-primary">Thêm hợp đồng</button>
+            <button type="submit" class="btn btn-primary" data-i18n="btn_add_contract">Thêm hợp đồng</button>
           </div>
         </form>
         <div id="contractList" class="item-list"></div>
@@ -247,7 +255,7 @@
             <input id="docNotes" type="text" placeholder="VD: Vợ chủ đại lý ký nhận thay" />
           </label>
           <div class="full-span form-actions">
-            <button type="submit" class="btn btn-primary">Tải chứng từ lên</button>
+            <button type="submit" class="btn btn-primary" data-i18n="btn_upload_doc">Tải chứng từ lên</button>
           </div>
         </form>
         <div id="docList" class="item-list"></div>
@@ -275,7 +283,7 @@
             <input id="logDesc" type="text" required placeholder="Mô tả hành vi thanh toán hoặc cảnh báo..." />
           </label>
           <div class="full-span form-actions">
-            <button type="submit" class="btn btn-primary">Ghi nhận lịch sử</button>
+            <button type="submit" class="btn btn-primary" data-i18n="btn_add_log">Ghi nhận lịch sử</button>
           </div>
         </form>
         <div id="logList" class="item-list"></div>
@@ -296,6 +304,7 @@
       }
     })();
   </script>
+  <script src="i18n.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
