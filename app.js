@@ -31,6 +31,14 @@ function formatDate(d) {
   return new Date(d).toLocaleDateString('vi-VN');
 }
 
+function linkify(text) {
+  if (!text) return '';
+  return text.replace(
+    /(https?:\/\/[^\s]+)/g,
+    '<a href="$1" target="_blank" rel="noopener noreferrer" style="color:#2563eb; text-decoration:underline; word-break:break-all;">$1</a>'
+  );
+}
+
 // 1. Khởi tạo & kiểm tra phiên đăng nhập
 async function init() {
   const { data: { session } } = await db.auth.getSession();
@@ -428,7 +436,7 @@ async function loadDocs() {
         <div class="item-row">
           <div>
             <strong>${d.doc_name}</strong> <span class="badge badge-B">${d.doc_category}</span>
-            <div class="item-row-meta">${t('ref_label')}: ${d.ref_number || '—'} | ${t('date_label')}: ${formatDate(d.doc_date)} ${d.notes ? '| ' + d.notes : ''}</div>
+            <div class="item-row-meta">${t('ref_label')}: ${d.ref_number || '—'} | ${t('date_label')}: ${formatDate(d.doc_date)} ${d.notes ? '| ' + linkify(d.notes) : ''}</div>
           </div>
           <button class="btn btn-outline btn-sm" onclick="openVaultFile('${d.file_url}')">${t('btn_view_file')}</button>
         </div>
@@ -479,7 +487,7 @@ async function loadLogs() {
     ? data.map(l => `
         <div class="item-row">
           <div>
-            <strong>${l.event_type}</strong> — ${l.description}
+            <strong>${l.event_type}</strong> — ${linkify(l.description)}
             <div class="item-row-meta">${formatDate(l.event_date)}</div>
           </div>
           <span class="badge ${l.impact_score >= 0 ? 'badge-A' : 'badge-BLACKLIST'}">
