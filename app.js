@@ -333,20 +333,45 @@ $('formCustomerInfo').addEventListener('submit', async (e) => {
   await loadCustomers();
 });
 
-// Helper upload file vào Private Bucket theo đúng cấu trúc RLS
+// Upload file trực tiếp lên Cloudflare R2 thông qua Presigned URL
 async function uploadToVault(file, category) {
   const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-  const path = `${currentCompanyId}/${selectedCustomer.customer_code}/${category}/${Date.now()}_${safeName}`;
-  const { error } = await db.storage.from(VAULT_BUCKET).upload(path, file);
-  if (error) throw error;
-  return path;
+  const key = `${currentCompanyId}/${selectedCustomer.customer_code}/${category}/${Date.now()}_${safeName}`;
+
+  // 1. Xin link upload tạm từ Vercel API
+  const res = await fetch('/api/r2-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'upload',
+      key,
+      contentType: file.type || 'application/octet-stream',
+    }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Không tạo được link upload R2');
+
+  // 2. Đẩy file thẳng lên Cloudflare R2
+  const putRes = await fetch(data.url, {
+    method: 'PUT',
+    headers: { 'Content-Type': file.type || 'application/octet-stream' },
+    body: file,
+  });
+  if (!putRes.ok) throw new Error('Lỗi khi tải file lên Cloudflare R2');
+
+  return key; // Lưu key này vào Supabase
 }
 
-// Helper tạo Signed URL (hết hạn sau 10 phút)
-window.openVaultFile = async function(path) {
-  const { data, error } = await db.storage.from(VAULT_BUCKET).createSignedUrl(path, 600);
-  if (error) return showToast('Không mở được file: ' + error.message);
-  window.open(data.signedUrl, '_blank');
+// Xem file từ Cloudflare R2 bằng Signed URL (hết hạn sau 10 phút)
+window.openVaultFile = async function (key) {
+  const res = await fetch('/api/r2-url', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ action: 'view', key }),
+  });
+  const data = await res.json();
+  if (!res.ok) return showToast('Không mở được file: ' + (data.error || 'Lỗi R2'));
+  window.open(data.url, '_blank');
 };
 
 // 6. Hợp đồng (customer_contracts)
