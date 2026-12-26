@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CustomerSmart — Quản lý Hồ sơ & Rủi ro Tín dụng</title>
+  <title>CustomerSmart — Quản lý Hồ sơ &amp; Rủi ro Tín dụng</title>
   <link rel="stylesheet" href="styles.css" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -15,7 +15,7 @@
       <div class="brand-badge">CS</div>
       <div>
         <h1>CustomerSmart</h1>
-        <p class="subtitle">Hồ sơ pháp lý, Hợp đồng & Lịch sử tín dụng</p>
+        <p class="subtitle">Hồ sơ pháp lý, Hợp đồng &amp; Lịch sử tín dụng</p>
       </div>
     </div>
     <div class="topbar-actions">
@@ -142,9 +142,9 @@
 
       <!-- Tabs -->
       <div class="tabs">
-        <button class="tab-btn active" data-tab="tabInfo">Thông tin & Hạn mức</button>
+        <button class="tab-btn active" data-tab="tabInfo">Thông tin &amp; Hạn mức</button>
         <button class="tab-btn" data-tab="tabContracts">Hợp đồng</button>
-        <button class="tab-btn" data-tab="tabDocs">CCCD & Chứng từ</button>
+        <button class="tab-btn" data-tab="tabDocs">CCCD &amp; Chứng từ</button>
         <button class="tab-btn" data-tab="tabLogs">Lịch sử tín dụng</button>
       </div>
 
@@ -287,6 +287,15 @@
   <div id="toast" class="toast hidden"></div>
 
   <script src="supabase-config.js"></script>
+  <script>
+    // Chặn người chưa đăng nhập, tự động chuyển về login.html
+    (async () => {
+      const { data: { session } } = await db.auth.getSession();
+      if (!session) {
+        window.location.href = 'login.html';
+      }
+    })();
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
