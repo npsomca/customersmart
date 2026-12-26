@@ -198,26 +198,27 @@
       <!-- Tab 2: Hợp đồng -->
       <div id="tabContracts" class="tab-panel">
         <form id="formContract" class="form-grid inline-card">
-          <label>Số hợp đồng *
+                    <label><span data-i18n="lbl_ct_num">Số hợp đồng *</span>
             <input id="ctNumber" type="text" required placeholder="HĐNT-2026-001" />
           </label>
-          <label>Loại hợp đồng
+          <label><span data-i18n="lbl_ct_type">Loại hợp đồng</span>
             <select id="ctType">
-              <option value="HĐ Nguyên tắc">HĐ Nguyên tắc</option>
-              <option value="Phụ lục bảo lãnh">Phụ lục bảo lãnh</option>
-              <option value="Thỏa thuận trả chậm">Thỏa thuận trả chậm</option>
-              <option value="Khác">Khác</option>
+              <option value="HĐ Nguyên tắc" data-i18n="ct_opt_master">HĐ Nguyên tắc</option>
+              <option value="Phụ lục bảo lãnh" data-i18n="ct_opt_guarantee">Phụ lục bảo lãnh</option>
+              <option value="Thỏa thuận trả chậm" data-i18n="ct_opt_installment">Thỏa thuận trả chậm</option>
+              <option value="Khác" data-i18n="ct_opt_other">Khác</option>
             </select>
           </label>
-          <label>Ngày ký *
+          <label><span data-i18n="lbl_ct_signed">Ngày ký *</span>
             <input id="ctSigned" type="date" required />
           </label>
-          <label>Ngày hết hạn
+          <label><span data-i18n="lbl_ct_expiry">Ngày hết hạn</span>
             <input id="ctExpiry" type="date" />
           </label>
-          <label class="full-span">File PDF/Ảnh hợp đồng đã ký
+          <label class="full-span"><span data-i18n="lbl_ct_file">File PDF/Ảnh hợp đồng đã ký</span>
             <input id="ctFile" type="file" accept=".pdf,image/*" />
           </label>
+
           <div class="full-span form-actions">
             <button type="submit" class="btn btn-primary" data-i18n="btn_add_contract">Thêm hợp đồng</button>
           </div>
