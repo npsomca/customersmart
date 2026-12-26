@@ -73,7 +73,6 @@
         <div class="chart-box chart-box-pie">
           <canvas id="riskPieChart"></canvas>
         </div>
-        <!-- Chú thích 2 cột bên dưới -->
         <div id="riskPieLegend" class="pie-legend-2col">
           <div class="legend-col">
             <div class="legend-item">
@@ -131,7 +130,7 @@
           </tr>
         </thead>
         <tbody id="customerTableBody">
-          <tr><td colspan="7" class="empty-cell">Đang tải dữ liệu khách hàng...</td></tr>
+          <tr><td colspan="7" class="empty-cell">...</td></tr>
         </tbody>
       </table>
     </section>
@@ -159,35 +158,35 @@
       <!-- Tab 1: Thông tin & Hạn mức -->
       <div id="tabInfo" class="tab-panel active">
         <form id="formCustomerInfo" class="form-grid">
-          <label>Hạng tín dụng
+          <label><span data-i18n="lbl_edit_rating">Hạng tín dụng</span>
             <select id="editRating">
-              <option value="A">A - Tốt</option>
-              <option value="B">B - Trung bình</option>
-              <option value="C">C - Rủi ro</option>
-              <option value="BLACKLIST">BLACKLIST - Khóa</option>
+              <option value="A" data-i18n="filter_a">Hạng A - Tốt</option>
+              <option value="B" data-i18n="filter_b">Hạng B - Trung bình</option>
+              <option value="C" data-i18n="filter_c">Hạng C - Rủi ro</option>
+              <option value="BLACKLIST" data-i18n="filter_bl">BLACKLIST - Khóa</option>
             </select>
           </label>
-          <label>Điểm tín dụng (0–200)
+          <label><span data-i18n="lbl_edit_score">Điểm tín dụng (0–200)</span>
             <input id="editScore" type="number" min="0" max="200" />
           </label>
-          <label>Hạn mức tín dụng (VNĐ)
+          <label><span data-i18n="lbl_edit_limit">Hạn mức tín dụng (VNĐ)</span>
             <input id="editLimit" type="number" min="0" step="1000000" />
           </label>
-          <label>Số ngày nợ mặc định
+          <label><span data-i18n="lbl_edit_term">Số ngày nợ mặc định</span>
             <input id="editTerm" type="number" min="0" />
           </label>
-          <label>Số CCCD người đại diện
+          <label><span data-i18n="lbl_edit_idcard">Số CCCD người đại diện</span>
             <input id="editIdCard" type="text" placeholder="079..." />
           </label>
-          <label>Người đại diện pháp luật
+          <label><span data-i18n="lbl_edit_rep">Người đại diện pháp luật</span>
             <input id="editRep" type="text" />
           </label>
           <label class="checkbox-row full-span">
             <input id="editLegalFlag" type="checkbox" />
-            <span>Đánh dấu đang / chuẩn bị khởi kiện (Legal Action)</span>
+            <span data-i18n="lbl_edit_legal_flag">Đánh dấu đang / chuẩn bị khởi kiện (Legal Action)</span>
           </label>
-          <label class="full-span">Ghi chú pháp lý
-            <textarea id="editLegalNotes" rows="3" placeholder="Lưu ý về chữ ký, người nhận hàng, tài sản bảo đảm..."></textarea>
+          <label class="full-span"><span data-i18n="lbl_edit_legal_notes">Ghi chú pháp lý</span>
+            <textarea id="editLegalNotes" rows="3" data-i18n-ph="ph_edit_legal_notes" placeholder="Lưu ý về chữ ký, người nhận hàng, tài sản bảo đảm..."></textarea>
           </label>
           <div class="full-span form-actions">
             <button type="submit" class="btn btn-primary" data-i18n="btn_save">Lưu cập nhật</button>
@@ -198,7 +197,7 @@
       <!-- Tab 2: Hợp đồng -->
       <div id="tabContracts" class="tab-panel">
         <form id="formContract" class="form-grid inline-card">
-                    <label><span data-i18n="lbl_ct_num">Số hợp đồng *</span>
+          <label><span data-i18n="lbl_ct_num">Số hợp đồng *</span>
             <input id="ctNumber" type="text" required placeholder="HĐNT-2026-001" />
           </label>
           <label><span data-i18n="lbl_ct_type">Loại hợp đồng</span>
@@ -218,7 +217,6 @@
           <label class="full-span"><span data-i18n="lbl_ct_file">File PDF/Ảnh hợp đồng đã ký</span>
             <input id="ctFile" type="file" accept=".pdf,image/*" />
           </label>
-
           <div class="full-span form-actions">
             <button type="submit" class="btn btn-primary" data-i18n="btn_add_contract">Thêm hợp đồng</button>
           </div>
@@ -229,31 +227,31 @@
       <!-- Tab 3: CCCD & Chứng từ khởi kiện -->
       <div id="tabDocs" class="tab-panel">
         <form id="formDoc" class="form-grid inline-card">
-          <label>Loại chứng từ *
+          <label><span data-i18n="lbl_doc_cat">Loại chứng từ *</span>
             <select id="docCategory">
-              <option value="ID_CARD">CCCD / Giấy phép KD</option>
-              <option value="PO">Đơn đặt hàng (PO)</option>
-              <option value="DELIVERY_NOTE">Phiếu giao hàng</option>
-              <option value="INVOICE">Hóa đơn GTGT</option>
-              <option value="DEBT_CONFIRMATION">Biên bản đối chiếu công nợ</option>
-              <option value="DEMAND_LETTER">Thư nhắc nợ / Khởi kiện</option>
-              <option value="OTHER">Chứng từ khác</option>
+              <option value="ID_CARD" data-i18n="doc_opt_id">CCCD / Giấy phép KD</option>
+              <option value="PO" data-i18n="doc_opt_po">Đơn đặt hàng (PO)</option>
+              <option value="DELIVERY_NOTE" data-i18n="doc_opt_dn">Phiếu giao hàng</option>
+              <option value="INVOICE" data-i18n="doc_opt_inv">Hóa đơn GTGT</option>
+              <option value="DEBT_CONFIRMATION" data-i18n="doc_opt_debt">Biên bản đối chiếu công nợ</option>
+              <option value="DEMAND_LETTER" data-i18n="doc_opt_demand">Thư nhắc nợ / Khởi kiện</option>
+              <option value="OTHER" data-i18n="doc_opt_other">Chứng từ khác</option>
             </select>
           </label>
-          <label>Tên tài liệu *
-            <input id="docName" type="text" required placeholder="VD: CCCD mặt trước chủ đại lý" />
+          <label><span data-i18n="lbl_doc_name">Tên tài liệu *</span>
+            <input id="docName" type="text" required data-i18n-ph="ph_doc_name" placeholder="VD: CCCD mặt trước chủ đại lý" />
           </label>
-          <label>Số tham chiếu (HĐ/PO)
+          <label><span data-i18n="lbl_doc_ref">Số tham chiếu (HĐ/PO)</span>
             <input id="docRef" type="text" placeholder="INV-00123" />
           </label>
-          <label>Ngày chứng từ
+          <label><span data-i18n="lbl_doc_date">Ngày chứng từ</span>
             <input id="docDate" type="date" />
           </label>
-          <label class="full-span">Chọn file ảnh/PDF *
+          <label class="full-span"><span data-i18n="lbl_doc_file">Chọn file ảnh/PDF *</span>
             <input id="docFile" type="file" accept=".pdf,image/*" required />
           </label>
-          <label class="full-span">Ghi chú pháp lý
-            <input id="docNotes" type="text" placeholder="VD: Vợ chủ đại lý ký nhận thay" />
+          <label class="full-span"><span data-i18n="lbl_doc_notes">Ghi chú pháp lý</span>
+            <input id="docNotes" type="text" data-i18n-ph="ph_doc_notes" placeholder="VD: Vợ chủ đại lý ký nhận thay" />
           </label>
           <div class="full-span form-actions">
             <button type="submit" class="btn btn-primary" data-i18n="btn_upload_doc">Tải chứng từ lên</button>
@@ -265,23 +263,23 @@
       <!-- Tab 4: Lịch sử tín dụng -->
       <div id="tabLogs" class="tab-panel">
         <form id="formLog" class="form-grid inline-card">
-          <label>Loại sự kiện *
+          <label><span data-i18n="lbl_log_type">Loại sự kiện *</span>
             <select id="logType">
-              <option value="EARLY_PAYMENT">Trả trước hạn (+5)</option>
-              <option value="ON_TIME_PAYMENT">Trả đúng hạn (+2)</option>
-              <option value="LATE_PAYMENT">Trả chậm (-10)</option>
-              <option value="BOUNCED_CHECK">Séc/UNC không đủ tiền (-30)</option>
-              <option value="DISPUTE">Tranh chấp hàng hóa (-15)</option>
-              <option value="LEGAL_WARNING">Thư nhắc nợ/Pháp lý (-25)</option>
-              <option value="LIMIT_CHANGE">Thay đổi hạn mức (0)</option>
-              <option value="RATING_CHANGE">Đổi hạng tín dụng (0)</option>
+              <option value="EARLY_PAYMENT" data-i18n="log_opt_early">Trả trước hạn (+5)</option>
+              <option value="ON_TIME_PAYMENT" data-i18n="log_opt_ontime">Trả đúng hạn (+2)</option>
+              <option value="LATE_PAYMENT" data-i18n="log_opt_late">Trả chậm (-10)</option>
+              <option value="BOUNCED_CHECK" data-i18n="log_opt_bounced">Séc/UNC không đủ tiền (-30)</option>
+              <option value="DISPUTE" data-i18n="log_opt_dispute">Tranh chấp hàng hóa (-15)</option>
+              <option value="LEGAL_WARNING" data-i18n="log_opt_warning">Thư nhắc nợ/Pháp lý (-25)</option>
+              <option value="LIMIT_CHANGE" data-i18n="log_opt_limit">Thay đổi hạn mức (0)</option>
+              <option value="RATING_CHANGE" data-i18n="log_opt_rating">Đổi hạng tín dụng (0)</option>
             </select>
           </label>
-          <label>Điểm tác động (+/-)
+          <label><span data-i18n="lbl_log_score">Điểm tác động (+/-)</span>
             <input id="logScore" type="number" value="0" />
           </label>
-          <label class="full-span">Nội dung chi tiết *
-            <input id="logDesc" type="text" required placeholder="Mô tả hành vi thanh toán hoặc cảnh báo..." />
+          <label class="full-span"><span data-i18n="lbl_log_desc">Nội dung chi tiết *</span>
+            <input id="logDesc" type="text" required data-i18n-ph="ph_log_desc" placeholder="Mô tả hành vi thanh toán hoặc cảnh báo..." />
           </label>
           <div class="full-span form-actions">
             <button type="submit" class="btn btn-primary" data-i18n="btn_add_log">Ghi nhận lịch sử</button>
@@ -297,7 +295,6 @@
 
   <script src="supabase-config.js"></script>
   <script>
-    // Chặn người chưa đăng nhập, tự động chuyển về login.html
     (async () => {
       const { data: { session } } = await db.auth.getSession();
       if (!session) {
