@@ -296,8 +296,7 @@ window.openCustomer = async function(customerCode) {
   if (!selectedCustomer) return;
 
   $('modalCustomerName').textContent = `${selectedCustomer.customer_code} — ${selectedCustomer.customer_name || ''}`;
-  $('modalCustomerMeta').textContent = `MST: ${selectedCustomer.tax_code || '—'} | Người ĐD: ${selectedCustomer.legal_representative || '—'}`;
-
+  $('modalCustomerMeta').textContent = `${t('meta_tax')}: ${selectedCustomer.tax_code || '—'} | ${t('meta_rep')}: ${selectedCustomer.legal_representative || '—'}`;
   $('editRating').value = selectedCustomer.credit_rating || 'B';
   $('editScore').value = selectedCustomer.credit_score ?? 100;
   $('editLimit').value = selectedCustomer.credit_limit ?? 0;
@@ -387,17 +386,18 @@ async function loadContracts() {
     .eq('customer_id', selectedCustomer.customer_code)
     .order('signed_date', { ascending: false });
 
-  $('contractList').innerHTML = (data || []).length
+    $('contractList').innerHTML = (data || []).length
     ? data.map(ct => `
         <div class="item-row">
           <div>
             <strong>${ct.contract_number}</strong> (${ct.contract_type})
-            <div class="item-row-meta">Ký: ${formatDate(ct.signed_date)} | Hết hạn: ${formatDate(ct.expiry_date)}</div>
+            <div class="item-row-meta">${t('signed_label')}: ${formatDate(ct.signed_date)} | ${t('expiry_label')}: ${formatDate(ct.expiry_date)}</div>
           </div>
-          ${ct.file_url ? `<button class="btn btn-outline btn-sm" onclick="openVaultFile('${ct.file_url}')">Xem file</button>` : ''}
+          ${ct.file_url ? `<button class="btn btn-outline btn-sm" onclick="openVaultFile('${ct.file_url}')">${t('btn_view_file')}</button>` : ''}
         </div>
       `).join('')
-    : '<p class="subtitle">Chưa có hợp đồng nào.</p>';
+    : `<p class="subtitle">${t('no_contracts')}</p>`;
+
 }
 
 $('formContract').addEventListener('submit', async (e) => {
