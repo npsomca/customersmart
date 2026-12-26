@@ -717,4 +717,40 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
   });
 });
 
+// ===== Credit Scoring Matrix =====
+window.calcMatrix = function() {
+  const total =
+    Number($('mPay').value) +
+    Number($('mLegal').value) +
+    Number($('mTenure').value) +
+    Number($('mFin').value) +
+    Number($('mGrowth').value);
+
+  let rating = 'BLACKLIST';
+  if (total >= 150) rating = 'A';
+  else if (total >= 100) rating = 'B';
+  else if (total >= 60) rating = 'C';
+
+  $('mTotalScore').textContent = total;
+  const badge = $('mSuggestRating');
+  badge.textContent = rating;
+  badge.className = `badge badge-${rating}`;
+  return { total, rating };
+};
+
+$('btnOpenMatrix').addEventListener('click', () => {
+  calcMatrix();
+  $('matrixModal').classList.remove('hidden');
+});
+$('btnCloseMatrix').addEventListener('click', () => $('matrixModal').classList.add('hidden'));
+$('btnCancelMatrix').addEventListener('click', () => $('matrixModal').classList.add('hidden'));
+
+$('btnApplyMatrix').addEventListener('click', () => {
+  const { total, rating } = calcMatrix();
+  $('editScore').value = total;
+  $('editRating').value = rating;
+  $('matrixModal').classList.add('hidden');
+  showToast(`${total} — ${rating}`);
+});
+
 init();
