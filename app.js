@@ -35,10 +35,41 @@ function linkify(text) {
 async function init() {
   const { data: { session } } = await db.auth.getSession();
   if (!session) {
-    window.location.href = 'login.html';
+    window.location.href = 'https://hub.financesmart-money.com';
     return;
   }
 
+  async function init() {
+  const { data: { session } } = await db.auth.getSession();
+  if (!session) {
+    window.location.href = 'https://hub.financesmart-money.com';
+    return;
+  }
+
+  // Kiểm tra công ty đã kích hoạt phân hệ CustomerSmart chưa
+  const { data: userProfile } = await db
+    .from('profiles')
+    .select('company_id')
+    .eq('id', session.user.id)
+    .single();
+
+  if (userProfile?.company_id) {
+    const { data: company } = await db
+      .from('companies')
+      .select('enabled_modules')
+      .eq('id', userProfile.company_id)
+      .single();
+
+    if (!company?.enabled_modules?.includes('customersmart')) {
+      alert('Công ty của bạn chưa kích hoạt phân hệ CustomerSmart.');
+      window.location.href = 'https://hub.financesmart-money.com';
+      return;
+    }
+  }
+
+  currentUser = session.user;
+  $('userEmail').textContent = currentUser.email;
+    
   currentUser = session.user;
   $('userEmail').textContent = currentUser.email;
 
